@@ -59,11 +59,15 @@ flutter run            # on an Android phone with USB debugging
 flutter test tool/screenshots --update-goldens   # PNGs of every screen
 ```
 
-Every pull request also builds a release-mode test APK in GitHub Actions
-(`--dart-define=FOXABOO_TEST_BUILD=true` adds a "test unlock" button). The latest one
-is published as the `spike-latest` prerelease, so a phone signed in to GitHub
-can download it directly:
-https://github.com/MichalStaszel/Foxaboo/releases/download/spike-latest/foxaboo-spike-debug.apk
+CI builds a release-mode test APK in GitHub Actions
+(`--dart-define=FOXABOO_TEST_BUILD=true` adds a "test unlock" button). A phone signed
+in to GitHub can download it directly:
+
+- stable, built from `main` (the `main-latest` release):
+  https://github.com/MichalStaszel/Foxaboo/releases/latest/download/foxaboo.apk
+- the newest pull request push (the `spike-latest` prerelease), for trying a change
+  before it is merged:
+  https://github.com/MichalStaszel/Foxaboo/releases/download/spike-latest/foxaboo-spike-debug.apk
 
 ## Layout
 
