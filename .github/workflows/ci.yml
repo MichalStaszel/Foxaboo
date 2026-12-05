@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: write
 
@@ -46,7 +50,26 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
-      # Same APK as a direct download for phones:
+      # The stable test APK, rebuilt on every push to main:
+      # https://github.com/MichalStaszel/Foxaboo/releases/latest/download/foxaboo.apk
+      - name: Publish APK from main as the latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk foxaboo.apk
+          if gh release view main-latest >/dev/null 2>&1; then
+            # Move the tag to this commit; the release follows its tag.
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/main-latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh release create main-latest --latest --target "$GITHUB_SHA" \
+              --title "Foxaboo (main)" \
+              --notes "Release-mode test APK built from main. Updated on every push to main."
+          fi
+          gh release upload main-latest foxaboo.apk --clobber
+
+      # APK of the newest pull request push, for trying a change before it is merged:
       # https://github.com/MichalStaszel/Foxaboo/releases/download/spike-latest/foxaboo-spike-debug.apk
       - name: Publish APK as the spike prerelease
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
